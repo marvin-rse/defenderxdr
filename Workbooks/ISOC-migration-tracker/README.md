@@ -37,12 +37,25 @@ When Microsoft adds a column or a table, the assessment picks it up on the next 
 
 - Microsoft Sentinel connected to the Microsoft Defender portal.
 - Read access to the Sentinel workspace (analytics rules and saved searches) and access to Advanced hunting.
+- To deploy or save the workbook: write access to workbooks in the workspace's resource group, for example the Workbook Contributor role.
 - `EntraIdSignInEvents` requires a Microsoft Entra ID P2 license.
 
 ## Installation
 
-1. In the Defender portal, open [Workbooks](https://security.microsoft.com/workbooks) and select **Add**.
-2. In the new workbook, select **Advanced editor**.
+### Deploy to Azure
+
+[![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fmarvin-rse%2Fdefenderxdr%2Fmain%2FWorkbooks%2FISOC-migration-tracker%2Fazuredeploy.json)
+
+1. Select the resource group that contains your Microsoft Sentinel workspace.
+2. Enter the workspace name and select **Review + create**.
+3. Open the workbook in the Defender portal under **Dashboards & reports** > **Workbooks** > **My workbooks**.
+
+The template ([`azuredeploy.json`](azuredeploy.json)) creates one `Microsoft.Insights/workbooks` resource linked to the workspace, with the workspace already selected.
+
+### Manual import
+
+1. In the Defender portal, open **Dashboards & reports** > **Workbooks** and add a new workbook.
+2. Select **Edit**, then **Advanced editor**.
 3. Replace the content with [`isoc-migration-tracker.workbook.json`](isoc-migration-tracker.workbook.json) and select **Apply**.
 4. Select **Done Editing**, pick your Sentinel workspace and save the workbook.
 
