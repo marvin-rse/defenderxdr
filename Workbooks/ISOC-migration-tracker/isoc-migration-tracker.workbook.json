@@ -70,7 +70,8 @@
               "showDefault": false
             },
             "jsonData": "[{\"value\":\"off\",\"label\":\"Off\",\"selected\":true},{\"value\":\"on\",\"label\":\"On (last 24 hours)\"}]",
-            "value": "off"
+            "value": "off",
+            "description": "Compares individual sign-ins of the last 24 hours between the classic sign-in tables and EntraIdSignInEvents. Off by default because it uses more advanced hunting CPU."
           },
           {
             "id": "a4",
@@ -113,7 +114,7 @@
     {
       "type": 1,
       "content": {
-        "json": "## ISOC migration tracker: Microsoft Entra ID detections\n\nThis workbook checks which of your analytics rules query the classic Microsoft Entra ID tables, which Defender XDR table would replace them under ISOC, whether both have data, and whether the rule can be converted.\n\nThe assessment is calculated from each rule's query at runtime, so it works for content hub rules, modified rules and your own:\n\n- **Convertible**: only renames and type changes needed.\n- **Less precise**: an exclusion or text search can't be reproduced, so the rule may alert more often.\n- **Review**: filters on an exact error text; an ErrorCode filter probably covers it.\n- **Not convertible**: the core logic filters on a column that `EntraIdSignInEvents` doesn't have.\n- **Needs AuditLogs**: the rule also queries `AuditLogs`. Microsoft's migration tool maps it to `EntraIdDirectoryAuditEvents`, which isn't available yet and isn't on the ISOC list. As soon as that table has data in your tenant, these rules move to *Review*.\n\nRule data comes from the Microsoft Sentinel API, table data from Advanced Hunting. Background: [marvinrose.dev](https://marvinrose.dev/posts/isoc-entra-id-detections/)"
+        "json": "## ISOC migration tracker: Microsoft Entra ID detections\n\nThis workbook checks which of your analytics rules query the classic Microsoft Entra ID tables, which Defender XDR table would replace them under ISOC, whether both have data, and whether the rule can be converted.\n\nThe assessment is calculated from each rule's query at runtime, so it works for content hub rules, modified rules and your own:\n\n- **Convertible**: only renames and type changes needed.\n- **Less precise**: an exclusion or text search can't be reproduced, so the rule may alert more often.\n- **Review**: filters on an exact error text; an ErrorCode filter probably covers it.\n- **Not convertible**: the core logic filters on a column that `EntraIdSignInEvents` doesn't have.\n- **Needs AuditLogs**: the rule also queries `AuditLogs`. Microsoft's migration tool maps it to `EntraIdDirectoryAuditEvents`, which isn't available yet and isn't on the ISOC list. As soon as that table has data in your tenant, these rules move to *Review*.\n\nSet **Record comparison** to *On* to check whether the sign-ins of the last 24 hours in the classic tables also appear in `EntraIdSignInEvents`, with the same user, app, country, OS and error code, and whether any successful sign-in is missing. It's off by default because it uses more of your advanced hunting CPU quota.\n\nRule data comes from the Microsoft Sentinel API, table data from Advanced Hunting. Background: [marvinrose.dev](https://marvinrose.dev/posts/isoc-entra-id-detections/)"
       },
       "name": "intro"
     },
