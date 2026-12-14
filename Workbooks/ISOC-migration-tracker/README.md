@@ -2,7 +2,7 @@
 
 A workbook for the Microsoft Defender portal that shows which of your Microsoft Sentinel analytics rules depend on the classic Microsoft Entra ID tables, which Defender XDR table would replace each one under ISOC, and whether the rule can be converted.
 
-Background and lab findings on [marvinrose.dev](https://marvinrose.dev).
+Background and lab findings: [ISOC: Entra ID, pricing per region, detection gaps and a migration tracker workbook](https://marvinrose.dev/posts/isoc-entra-id-detections/).
 
 ![ISOC migration tracker in the Defender portal](images/workbook.png)
 
@@ -10,7 +10,7 @@ Background and lab findings on [marvinrose.dev](https://marvinrose.dev).
 
 - **Rules by assessment**: every enabled Scheduled and NRT rule that queries `SigninLogs`, `AADNonInteractiveUserSignInLogs`, `AADServicePrincipalSignInLogs`, `AADManagedIdentitySignInLogs`, `AuditLogs` or `MicrosoftGraphActivityLogs`, grouped by how hard the conversion is.
 - **Classic Entra tables and their Defender XDR replacement**: the target table per classic table, whether it's on the ISOC list, how many of your rules use it and how many rows both tables received.
-- **Record comparison** (optional): joins the classic sign-in tables with `EntraIdSignInEvents` for the last day and shows coverage, matching values and successful sign-ins that are missing in Defender XDR.
+- **Record comparison** (optional): joins the classic sign-in tables with `EntraIdSignInEvents` on the token ID (`UniqueTokenIdentifier` = `UniqueTokenId`) for the last day and shows coverage and matching values. Successful sign-ins are matched on `CorrelationId`, because after an interruption such as MFA the two tables log the success under different request IDs.
 - **Rules**: one row per rule with its assessment, source and target tables, data status and a note on what to change.
 - **Entra detections the tracker can't assess**: rules that read Entra data through workspace functions, ASIM parsers or Entra tables without a mapped Defender XDR table.
 
@@ -66,13 +66,13 @@ The template ([`azuredeploy.json`](azuredeploy.json)) creates one `Microsoft.Ins
 | Sentinel workspace | none | The workspace whose rules and tables are checked. |
 | Data lookback | 1 day | Time range for row counts. |
 | Rules | Enabled rules | Enabled rules only or all rules. |
-| Record comparison | Off | Joins the sign-in tables record by record for the last day. |
+| Record comparison | Off | Compares the sign-ins of the last day record by record between the classic tables and `EntraIdSignInEvents`. Uses more Advanced hunting CPU. |
 
 ## Limits
 
 - Table names are matched in the rule query text. Rules that read Entra data through workspace functions, ASIM parsers or other Entra tables are listed separately and aren't assessed.
 - The assessment doesn't run the converted query. Test every rule before you switch.
-- The ISOC column reflects Microsoft's list of included tables as of November 2026. Whether a table exists and has data is checked live.
-- For interactive sign-ins that were interrupted (for example by MFA) and then succeeded, `EntraIdSignInEvents` can contain only the interruption, not the success.
+- The ISOC column reflects Microsoft's list of included tables as of December 2026. Whether a table exists and has data is checked live.
+- For interactive sign-ins that were interrupted (for example by MFA) and then succeeded, `EntraIdSignInEvents` logs the success under a new request ID. To match rows, use the token ID; to check for a success, use `CorrelationId`.
 - All queries run in Advanced hunting and count toward its CPU quota, which is shared by everyone in the tenant. In large environments, keep the lookback short and leave Record comparison off unless you need it. If a step shows HTTP 429, wait for the next quota cycle.
 - Very large rule sets can exceed the request size of Advanced hunting (HTTP 413).
